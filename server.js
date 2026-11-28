@@ -130,7 +130,7 @@ app.post('/api/admin/reset', (req, res) => {
       latest_version_name: "1.0.0",
       title: "Important Update Available",
       message: "A new version of PDF Editor is available with enhanced performance and new features. Please update to continue.",
-      update_url: "https://play.google.com/store/apps/details?id=com.pdftoolbox.app",
+      update_url: "https://play.google.com/store/apps/details?id=com.falakapps.pdfeditor.scanner",
       is_cancelable: false
     },
     admin_pin: currentConfig.admin_pin,
