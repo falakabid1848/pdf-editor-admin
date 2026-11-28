@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Editor: Scanner & Reader - Admin Dashboard</title>
+  <link rel="icon" type="image/png" href="app_logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            pdfred: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              500: '#e5252a',
+              600: '#dc2626',
+              700: '#b91c1c',
+              800: '#991b1b',
+              900: '#7f1d1d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Toggle Switch styling */
+    .switch-checkbox:checked + .switch-label {
+      background-color: #e5252a;
+    }
+    .switch-checkbox:checked + .switch-label .switch-dot {
+      transform: translateX(100%);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <img src="app_logo.png" alt="PDF Editor Logo" class="w-10 h-10 rounded-xl shadow-md border border-slate-100">
+        <div>
+          <h1 class="text-lg font-extrabold text-slate-900 tracking-tight leading-tight">PDF Editor: Scanner & Reader</h1>
+          <p class="text-xs font-semibold text-pdfred-600">AdMob & Remote Force Update Admin Control</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <span id="connectionBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+          Live Server Connected
+        </span>
+        <button onclick="saveChangesPrompt()" class="inline-flex items-center px-4 py-2 bg-pdfred-600 hover:bg-pdfred-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-pdfred-500 focus:ring-offset-2">
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          Save & Deploy
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Banner -->
+  <div id="toast" class="fixed top-20 right-6 z-50 transform transition-all duration-300 translate-y-[-150%] opacity-0 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center space-x-3 text-sm">
+    <span id="toastIcon"></span>
+    <span id="toastMessage"></span>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- KPI / Overview Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- Card 1: All Ads Status -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Master Ads Status</span>
+          <span id="kpiAdsStatusBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">ACTIVE</span>
+        </div>
+        <div class="mt-3 flex items-baseline">
+          <span id="kpiAdsStatusText" class="text-2xl font-black text-slate-900">Monetization ON</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">Global kill switch for all formats</p>
+      </div>
+
+      <!-- Card 2: Active Ad Units -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Ad Formats</span>
+          <span class="text-pdfred-600 font-bold text-xs">AdMob</span>
+        </div>
+        <div class="mt-3 flex items-baseline">
+          <span id="kpiActiveUnits" class="text-2xl font-black text-slate-900">4 / 4 Active</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">Banner, Interstitial, Native, Rewarded</p>
+      </div>
+
+      <!-- Card 3: Minimum Version -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Target App Version</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">Play Store</span>
+        </div>
+        <div class="mt-3 flex items-baseline">
+          <span id="kpiVersion" class="text-2xl font-black text-slate-900">v1.0.0 (Code 1)</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">Version code enforcement</p>
+      </div>
+
+      <!-- Card 4: Force Update Status -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Force Update</span>
+          <span id="kpiUpdateBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">INACTIVE</span>
+        </div>
+        <div class="mt-3 flex items-baseline">
+          <span id="kpiUpdateStatus" class="text-2xl font-black text-slate-900">Normal Launch</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">App opens without forced update</p>
+      </div>
+    </div>
+
+    <!-- Main Configuration Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+      <!-- Left 2 Cols: Controls & AdMob Settings -->
+      <div class="lg:col-span-2 space-y-6">
+
+        <!-- Section 1: AdMob Master & Unit Management -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center">
+                <svg class="w-5 h-5 mr-2 text-pdfred-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Google AdMob Controls & Ad Units
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Toggle formats on/off and update IDs without recompiling the Android app.</p>
+            </div>
+            <button onclick="fillGoogleTestIds()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 transition">
+              Use Test Ad IDs
+            </button>
+          </div>
+
+          <div class="p-6 space-y-6">
+            <!-- Master Kill Switch -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <div>
+                <span class="text-sm font-bold text-slate-900">Master Ads Kill Switch</span>
+                <p class="text-xs text-slate-500">Instantly shut down or enable all advertisements in real-time</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="all_ads_enabled" class="sr-only switch-checkbox" onchange="updateKPIs()">
+                <div class="w-11 h-6 bg-slate-300 switch-label peer-focus:outline-none rounded-full transition-colors duration-200">
+                  <div class="w-5 h-5 bg-white rounded-full transition-transform duration-200 transform translate-x-0.5 translate-y-0.5 switch-dot shadow-sm"></div>
+                </div>
+              </label>
+            </div>
+
+            <!-- AdMob App / Publisher ID -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">AdMob App ID</label>
+              <input type="text" id="admob_app_id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:border-pdfred-500 focus:ring-1 focus:ring-pdfred-500 outline-none transition" placeholder="ca-app-pub-xxxxxxxxxxxxxxxx~yyyyyyyyyy">
+              <p class="text-[11px] text-slate-400 mt-1">Official Publisher App ID registered in your Google AdMob Console.</p>
+            </div>
+
+            <!-- Ad Formats List -->
+            <div class="space-y-4 pt-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Format-Specific Switches & Ad Unit IDs</h3>
+
+              <!-- Banner Ad -->
+              <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300 transition">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center space-x-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                    <span class="text-sm font-bold text-slate-900">Adaptive Banner Ad</span>
+                    <span class="text-[11px] px-2 py-0.5 bg-slate-100 rounded text-slate-600">Home Bottom Bar</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="banner_enabled" class="sr-only switch-checkbox" onchange="updateKPIs()">
+                    <div class="w-11 h-6 bg-slate-300 switch-label peer-focus:outline-none rounded-full transition-colors duration-200">
+                      <div class="w-5 h-5 bg-white rounded-full transition-transform duration-200 transform translate-x-0.5 translate-y-0.5 switch-dot shadow-sm"></div>
+                    </div>
+                  </label>
+                </div>
+                <input type="text" id="banner_ad_unit_id" class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono text-xs focus:border-pdfred-500 outline-none text-slate-700" placeholder="ca-app-pub-xxxx/xxxx">
+              </div>
+
+              <!-- Interstitial Ad -->
+              <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300 transition">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center space-x-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                    <span class="text-sm font-bold text-slate-900">Interstitial Fullscreen Ad</span>
+                    <span class="text-[11px] px-2 py-0.5 bg-slate-100 rounded text-slate-600">Action / Conversion Finish</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="interstitial_enabled" class="sr-only switch-checkbox" onchange="updateKPIs()">
+                    <div class="w-11 h-6 bg-slate-300 switch-label peer-focus:outline-none rounded-full transition-colors duration-200">
+                      <div class="w-5 h-5 bg-white rounded-full transition-transform duration-200 transform translate-x-0.5 translate-y-0.5 switch-dot shadow-sm"></div>
+                    </div>
+                  </label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div class="sm:col-span-3">
+                    <input type="text" id="interstitial_ad_unit_id" class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono text-xs focus:border-pdfred-500 outline-none text-slate-700" placeholder="ca-app-pub-xxxx/xxxx">
+                  </div>
+                  <div>
+                    <input type="number" min="1" id="interstitial_interval" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:border-pdfred-500 outline-none text-slate-700" placeholder="Click Interval" title="Show ad every N actions">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Native Advanced Ad -->
+              <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300 transition">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center space-x-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                    <span class="text-sm font-bold text-slate-900">Native Advanced Ad</span>
+                    <span class="text-[11px] px-2 py-0.5 bg-slate-100 rounded text-slate-600">Home In-Feed Card</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="native_enabled" class="sr-only switch-checkbox" onchange="updateKPIs()">
+                    <div class="w-11 h-6 bg-slate-300 switch-label peer-focus:outline-none rounded-full transition-colors duration-200">
+                      <div class="w-5 h-5 bg-white rounded-full transition-transform duration-200 transform translate-x-0.5 translate-y-0.5 switch-dot shadow-sm"></div>
+                    </div>
+                  </label>
+                </div>
+                <input type="text" id="native_ad_unit_id" class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono text-xs focus:border-pdfred-500 outline-none text-slate-700" placeholder="ca-app-pub-xxxx/xxxx">
+              </div>
+
+              <!-- Rewarded Video Ad -->
+              <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300 transition">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center space-x-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span class="text-sm font-bold text-slate-900">Rewarded Video Ad</span>
+                    <span class="text-[11px] px-2 py-0.5 bg-slate-100 rounded text-slate-600">Premium Pro Unlocks</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="rewarded_enabled" class="sr-only switch-checkbox" onchange="updateKPIs()">
+                    <div class="w-11 h-6 bg-slate-300 switch-label peer-focus:outline-none rounded-full transition-colors duration-200">
+                      <div class="w-5 h-5 bg-white rounded-full transition-transform duration-200 transform translate-x-0.5 translate-y-0.5 switch-dot shadow-sm"></div>
+                    </div>
+                  </label>
+                </div>
+                <input type="text" id="rewarded_ad_unit_id" class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono text-xs focus:border-pdfred-500 outline-none text-slate-700" placeholder="ca-app-pub-xxxx/xxxx">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Force Update Management -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center">
+                <svg class="w-5 h-5 mr-2 text-pdfred-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                Remote Force Update Controller
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Prompt or force users on older builds to update to the latest Google Play Store release.</p>
+            </div>
+          </div>
+
+          <div class="p-6 space-y-5">
+            <!-- Force Update Master Toggle -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <div>
+                <span class="text-sm font-bold text-slate-900">Enforce App Update</span>
+                <p class="text-xs text-slate-500">When enabled, users whose app version is below Target Version will see the update popup.</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="force_update_enabled" class="sr-only switch-checkbox" onchange="updateKPIs()">
+                <div class="w-11 h-6 bg-slate-300 switch-label peer-focus:outline-none rounded-full transition-colors duration-200">
+                  <div class="w-5 h-5 bg-white rounded-full transition-transform duration-200 transform translate-x-0.5 translate-y-0.5 switch-dot shadow-sm"></div>
+                </div>
+              </label>
+            </div>
+
+            <!-- Version Numbers -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Target Version Code</label>
+                <input type="number" id="latest_version_code" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-pdfred-500 outline-none" min="1" oninput="updateKPIs()">
+                <p class="text-[11px] text-slate-400 mt-1">E.g., 2 (triggers update if user has 1)</p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Latest Version Name</label>
+                <input type="text" id="latest_version_name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-pdfred-500 outline-none" placeholder="1.1.0">
+                <p class="text-[11px] text-slate-400 mt-1">Display text in dialog</p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Can Dismiss Dialog?</label>
+                <select id="is_cancelable" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-pdfred-500 outline-none bg-white">
+                  <option value="false">No (Strict Hard Update)</option>
+                  <option value="true">Yes (Soft Recommended Update)</option>
+                </select>
+                <p class="text-[11px] text-slate-400 mt-1">User cannot skip if No</p>
+              </div>
+            </div>
+
+            <!-- Dialog Content -->
+            <div class="space-y-3 pt-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Update Dialog Title</label>
+                <input type="text" id="update_title" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-pdfred-500 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Update Dialog Message</label>
+                <textarea id="update_message" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-pdfred-500 outline-none"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Google Play Store URL</label>
+                <input type="text" id="update_url" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-xs focus:border-pdfred-500 outline-none text-slate-700">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right 1 Col: Live JSON Preview & Developer Info -->
+      <div class="space-y-6">
+
+        <!-- Action Card -->
+        <div class="bg-gradient-to-br from-pdfred-600 to-pdfred-800 rounded-2xl p-6 text-white shadow-lg space-y-4">
+          <div class="flex items-center space-x-2 text-pdfred-100 text-xs font-bold uppercase tracking-wider">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span>Production Deployment</span>
+          </div>
+          <h3 class="text-xl font-extrabold leading-snug">Instant App Sync</h3>
+          <p class="text-pdfred-100 text-xs leading-relaxed">
+            All modifications here immediately take effect across all active installations the moment the app opens.
+          </p>
+          <div class="pt-2 flex flex-col space-y-2">
+            <button onclick="saveChangesPrompt()" class="w-full py-2.5 px-4 bg-white text-pdfred-700 hover:bg-pdfred-50 font-bold rounded-xl shadow text-sm transition">
+              Save & Broadcast Config
+            </button>
+            <button onclick="copyApiUrl()" class="w-full py-2 px-4 bg-pdfred-700/60 hover:bg-pdfred-700 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center space-x-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+              <span>Copy API URL</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live JSON Output Preview -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+            <div class="flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Live JSON Payload</span>
+            </div>
+            <a href="/api/app-config" target="_blank" class="text-xs text-pdfred-600 font-bold hover:underline flex items-center">
+              <span>Inspect API</span>
+              <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+          <div class="p-4 bg-slate-900">
+            <pre id="jsonPreview" class="text-[11px] font-mono text-emerald-400 overflow-x-auto max-h-80 leading-relaxed"></pre>
+          </div>
+        </div>
+
+        <!-- Security / PIN Management -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+          <div class="flex items-center space-x-2">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Admin Security PIN</h4>
+          </div>
+          <p class="text-xs text-slate-500">Current default PIN is <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold text-slate-800">admin123</code>. You can change it below:</p>
+          <input type="password" id="new_admin_pin" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-pdfred-500 outline-none" placeholder="Enter new PIN to update">
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- PIN Modal -->
+  <div id="pinModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 bg-pdfred-100 text-pdfred-600 rounded-full flex items-center justify-center mx-auto mb-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Authorize Changes</h3>
+        <p class="text-xs text-slate-500">Enter Admin PIN to commit and broadcast this configuration to live users.</p>
+      </div>
+
+      <div>
+        <input type="password" id="modalPinInput" class="w-full text-center tracking-widest text-lg font-bold py-2.5 px-4 border border-slate-300 rounded-xl focus:border-pdfred-500 outline-none" placeholder="••••••••" autofocus>
+        <p class="text-[11px] text-center text-slate-400 mt-1">Default PIN: admin123</p>
+      </div>
+
+      <div class="flex space-x-2 pt-2">
+        <button onclick="closePinModal()" class="w-1/2 py-2 px-3 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+        <button onclick="confirmSave()" class="w-1/2 py-2 px-3 bg-pdfred-600 hover:bg-pdfred-700 text-white rounded-xl text-sm font-bold shadow">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentConfig = null;
+
+    // Fetch initial configuration
+    async function loadConfig() {
+      try {
+        const res = await fetch('/api/admin/config');
+        if (!res.ok) throw new Error('Failed to load config');
+        currentConfig = await res.json();
+        populateForm(currentConfig);
+        updateKPIs();
+      } catch (err) {
+        showToast('❌ Error connecting to Admin Server: ' + err.message, 'error');
+      }
+    }
+
+    function populateForm(cfg) {
+      document.getElementById('all_ads_enabled').checked = cfg.admob.all_ads_enabled;
+      document.getElementById('admob_app_id').value = cfg.admob.app_id || '';
+
+      document.getElementById('banner_enabled').checked = cfg.admob.banner.enabled;
+      document.getElementById('banner_ad_unit_id').value = cfg.admob.banner.ad_unit_id || '';
+
+      document.getElementById('interstitial_enabled').checked = cfg.admob.interstitial.enabled;
+      document.getElementById('interstitial_ad_unit_id').value = cfg.admob.interstitial.ad_unit_id || '';
+      document.getElementById('interstitial_interval').value = cfg.admob.interstitial.interval_clicks || 1;
+
+      document.getElementById('native_enabled').checked = cfg.admob.native.enabled;
+      document.getElementById('native_ad_unit_id').value = cfg.admob.native.ad_unit_id || '';
+
+      document.getElementById('rewarded_enabled').checked = cfg.admob.rewarded.enabled;
+      document.getElementById('rewarded_ad_unit_id').value = cfg.admob.rewarded.ad_unit_id || '';
+
+      document.getElementById('force_update_enabled').checked = cfg.update.force_update_enabled;
+      document.getElementById('latest_version_code').value = cfg.update.latest_version_code || 1;
+      document.getElementById('latest_version_name').value = cfg.update.latest_version_name || '1.0.0';
+      document.getElementById('is_cancelable').value = String(cfg.update.is_cancelable);
+      document.getElementById('update_title').value = cfg.update.title || '';
+      document.getElementById('update_message').value = cfg.update.message || '';
+      document.getElementById('update_url').value = cfg.update.update_url || '';
+
+      renderLiveJson();
+    }
+
+    function collectFormData() {
+      const allAds = document.getElementById('all_ads_enabled').checked;
+      const appId = document.getElementById('admob_app_id').value.trim();
+
+      const bannerEnabled = document.getElementById('banner_enabled').checked;
+      const bannerUnit = document.getElementById('banner_ad_unit_id').value.trim();
+
+      const interstitialEnabled = document.getElementById('interstitial_enabled').checked;
+      const interstitialUnit = document.getElementById('interstitial_ad_unit_id').value.trim();
+      const interstitialInterval = parseInt(document.getElementById('interstitial_interval').value, 10) || 1;
+
+      const nativeEnabled = document.getElementById('native_enabled').checked;
+      const nativeUnit = document.getElementById('native_ad_unit_id').value.trim();
+
+      const rewardedEnabled = document.getElementById('rewarded_enabled').checked;
+      const rewardedUnit = document.getElementById('rewarded_ad_unit_id').value.trim();
+
+      const forceUpdate = document.getElementById('force_update_enabled').checked;
+      const latestCode = parseInt(document.getElementById('latest_version_code').value, 10) || 1;
+      const latestName = document.getElementById('latest_version_name').value.trim();
+      const isCancelable = document.getElementById('is_cancelable').value === 'true';
+      const title = document.getElementById('update_title').value.trim();
+      const message = document.getElementById('update_message').value.trim();
+      const url = document.getElementById('update_url').value.trim();
+
+      const newPin = document.getElementById('new_admin_pin').value.trim();
+
+      const payload = {
+        admob: {
+          all_ads_enabled: allAds,
+          app_id: appId,
+          banner: { enabled: bannerEnabled, ad_unit_id: bannerUnit },
+          interstitial: { enabled: interstitialEnabled, ad_unit_id: interstitialUnit, interval_clicks: interstitialInterval },
+          native: { enabled: nativeEnabled, ad_unit_id: nativeUnit },
+          rewarded: { enabled: rewardedEnabled, ad_unit_id: rewardedUnit }
+        },
+        update: {
+          force_update_enabled: forceUpdate,
+          min_version_code: latestCode,
+          latest_version_code: latestCode,
+          latest_version_name: latestName,
+          title: title,
+          message: message,
+          update_url: url,
+          is_cancelable: isCancelable
+        }
+      };
+
+      if (newPin) {
+        payload.admin_pin = newPin;
+      }
+
+      return payload;
+    }
+
+    function updateKPIs() {
+      const allAds = document.getElementById('all_ads_enabled').checked;
+      const kpiStatusBadge = document.getElementById('kpiAdsStatusBadge');
+      const kpiStatusText = document.getElementById('kpiAdsStatusText');
+
+      if (allAds) {
+        kpiStatusBadge.textContent = 'ACTIVE';
+        kpiStatusBadge.className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        kpiStatusText.textContent = 'Monetization ON';
+      } else {
+        kpiStatusBadge.textContent = 'OFF';
+        kpiStatusBadge.className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+        kpiStatusText.textContent = 'Ads Disabled';
+      }
+
+      const activeCount = [
+        document.getElementById('banner_enabled').checked,
+        document.getElementById('interstitial_enabled').checked,
+        document.getElementById('native_enabled').checked,
+        document.getElementById('rewarded_enabled').checked
+      ].filter(Boolean).length;
+
+      document.getElementById('kpiActiveUnits').textContent = `${activeCount} / 4 Active`;
+
+      const code = document.getElementById('latest_version_code').value;
+      const name = document.getElementById('latest_version_name').value;
+      document.getElementById('kpiVersion').textContent = `v${name || '1.0.0'} (Code ${code || '1'})`;
+
+      const forceUpdate = document.getElementById('force_update_enabled').checked;
+      const kpiUpdateBadge = document.getElementById('kpiUpdateBadge');
+      const kpiUpdateStatus = document.getElementById('kpiUpdateStatus');
+      if (forceUpdate) {
+        kpiUpdateBadge.textContent = 'ENFORCED';
+        kpiUpdateBadge.className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+        kpiUpdateStatus.textContent = 'Update Required';
+      } else {
+        kpiUpdateBadge.textContent = 'INACTIVE';
+        kpiUpdateBadge.className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
+        kpiUpdateStatus.textContent = 'Normal Launch';
+      }
+
+      renderLiveJson();
+    }
+
+    function renderLiveJson() {
+      const data = collectFormData();
+      document.getElementById('jsonPreview').textContent = JSON.stringify(data, null, 2);
+    }
+
+    // Attach real-time input listeners
+    document.addEventListener('input', () => {
+      updateKPIs();
+    });
+
+    function fillGoogleTestIds() {
+      document.getElementById('admob_app_id').value = "ca-app-pub-3940256099942544~3347511713";
+      document.getElementById('banner_ad_unit_id').value = "ca-app-pub-3940256099942544/6300978111";
+      document.getElementById('interstitial_ad_unit_id').value = "ca-app-pub-3940256099942544/1033173712";
+      document.getElementById('native_ad_unit_id').value = "ca-app-pub-3940256099942544/2247696110";
+      document.getElementById('rewarded_ad_unit_id').value = "ca-app-pub-3940256099942544/5224354917";
+      updateKPIs();
+      showToast('Official Google AdMob test IDs loaded!', 'success');
+    }
+
+    function saveChangesPrompt() {
+      document.getElementById('modalPinInput').value = '';
+      document.getElementById('pinModal').classList.remove('hidden');
+      document.getElementById('modalPinInput').focus();
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    async function confirmSave() {
+      const pin = document.getElementById('modalPinInput').value.trim();
+      if (!pin) {
+        showToast('Please enter the Admin PIN', 'error');
+        return;
+      }
+
+      const payload = {
+        pin: pin,
+        config: collectFormData()
+      };
+
+      try {
+        const res = await fetch('/api/admin/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to save configuration');
+        }
+
+        closePinModal();
+        showToast('🚀 Configuration saved and broadcasted!', 'success');
+        document.getElementById('new_admin_pin').value = '';
+        loadConfig();
+      } catch (err) {
+        showToast('❌ ' + err.message, 'error');
+      }
+    }
+
+    function copyApiUrl() {
+      const url = window.location.origin + '/api/app-config';
+      navigator.clipboard.writeText(url).then(() => {
+        showToast('📋 API URL copied: ' + url, 'success');
+      });
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMessage.textContent = msg;
+      toastIcon.textContent = type === 'success' ? '✅' : '⚠️';
+      toast.classList.remove('translate-y-[-150%]', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-[-150%]', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3500);
+    }
+
+    // Initialize
+    loadConfig();
+  </script>
+</body>
+</html>
