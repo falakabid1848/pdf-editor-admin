@@ -141,6 +141,11 @@ app.post('/api/admin/reset', (req, res) => {
   res.json({ success: true, message: 'Config reset to Google AdMob official test parameters', config: defaultConfig });
 });
 
+// Privacy Policy route for Google Play Console
+app.get(['/privacy', '/privacy-policy'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'privacy.html'));
+});
+
 // Catch-all route to serve the dashboard SPA
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
