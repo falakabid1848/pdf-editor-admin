@@ -30,6 +30,7 @@
     "update_url": "https://play.google.com/store/apps/details?id=com.falakapps.pdfeditor.scanner",
     "is_cancelable": false
   },
+  "app_ads_txt": "google.com, pub-8633936066750748, DIRECT, f08c47fec0942fa0",
   "admin_pin": "admin123",
   "last_updated": "2026-11-28T16:34:00.000Z"
 }

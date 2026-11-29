@@ -83,6 +83,14 @@ app.post('/api/admin/config', (req, res) => {
   }
   currentConfig.admob = config.admob;
   currentConfig.update = config.update;
+  if (config.app_ads_txt !== undefined) {
+    currentConfig.app_ads_txt = config.app_ads_txt;
+    try {
+      fs.writeFileSync(path.join(__dirname, 'public', 'app-ads.txt'), config.app_ads_txt, 'utf8');
+    } catch (e) {
+      console.error('Error writing public/app-ads.txt:', e);
+    }
+  }
 
   const success = writeConfig(currentConfig);
   if (success) {
@@ -139,6 +147,16 @@ app.post('/api/admin/reset', (req, res) => {
 
   writeConfig(defaultConfig);
   res.json({ success: true, message: 'Config reset to Google AdMob official test parameters', config: defaultConfig });
+});
+
+// app-ads.txt route for Google AdMob crawlers and IAB specification
+app.get('/app-ads.txt', (req, res) => {
+  const config = readConfig();
+  const content = (config && config.app_ads_txt)
+    ? config.app_ads_txt
+    : "google.com, pub-8633936066750748, DIRECT, f08c47fec0942fa0";
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.send(content.trim() + '\n');
 });
 
 // Privacy Policy route for Google Play Console
